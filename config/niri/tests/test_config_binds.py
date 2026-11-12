@@ -2,7 +2,7 @@
 
 The binds are configuration, so the observable checks are: niri's own validator
 accepts the file, each intended chord maps to its action, every removed chord is
-absent, the digits are untouched, and the block is grouped by axis.
+absent, the digits route through the helper, and the block is grouped by axis.
 """
 
 import re
@@ -53,6 +53,9 @@ def parse_chord(text):
     return frozenset(modifiers), key
 
 
+BIND_LINES = {}
+
+
 def parse_binds():
     binds = {}
     for raw_line in binds_block().splitlines():
@@ -67,10 +70,16 @@ def parse_binds():
         if chord in binds:
             raise AssertionError(f"duplicate bind: {key_match.group(1)}")
         binds[chord] = action_match.group(1)
+        BIND_LINES[chord] = line
     return binds
 
 
 BINDS = parse_binds()
+
+
+def spawn_shell_command(text):
+    match = re.search(r'spawn-sh\s+"([^"]*)"', BIND_LINES[chord(text)])
+    return match.group(1) if match else None
 
 
 def chord(text):
@@ -221,22 +230,58 @@ class RemovedBindingsTest(unittest.TestCase):
         self.assertNotIn(chord("Mod+V"), BINDS)
 
 
+HELPER_PATH = "~/.config/niri/ws-ordinal"
+
+
 class DigitsTest(unittest.TestCase):
-    def test_digits_still_focus_static_workspaces(self):
+    def test_digits_focus_displayed_workspace_through_the_helper(self):
         for digit in range(1, 10):
+            text = f"Mod+{digit}"
+            self.assertEqual(BINDS.get(chord(text)), "spawn-sh", f"{text} action")
             self.assertEqual(
-                BINDS.get(chord(f"Mod+{digit}")),
-                "focus-workspace",
-                f"Mod+{digit} changed",
+                spawn_shell_command(text),
+                f"{HELPER_PATH} focus {digit}",
+                f"{text} command",
             )
 
-    def test_shift_digits_still_move_to_static_workspaces(self):
+    def test_shift_digits_move_the_column_through_the_helper(self):
         for digit in range(1, 10):
+            text = f"Mod+Shift+{digit}"
+            self.assertEqual(BINDS.get(chord(text)), "spawn-sh", f"{text} action")
             self.assertEqual(
-                BINDS.get(chord(f"Mod+Shift+{digit}")),
-                "move-window-to-workspace",
-                f"Mod+Shift+{digit} changed",
+                spawn_shell_command(text),
+                f"{HELPER_PATH} move {digit}",
+                f"{text} command",
             )
+
+    def test_digit_binds_do_not_repeat(self):
+        for digit in range(1, 10):
+            for text in (f"Mod+{digit}", f"Mod+Shift+{digit}"):
+                self.assertIn(
+                    "repeat=false",
+                    BIND_LINES[chord(text)],
+                    f"{text} repeats",
+                )
+
+    def test_old_fixed_index_digit_actions_are_gone(self):
+        fixed_index_actions = {"focus-workspace", "move-window-to-workspace"}
+        found = sorted(
+            action for action in BINDS.values() if action in fixed_index_actions
+        )
+        self.assertEqual(found, [])
+
+    def test_digits_live_in_the_workspaces_group(self):
+        text = binds_block()
+        workspaces = text.index("// Workspaces")
+        monitors = text.index("// Monitors")
+        for digit in range(1, 10):
+            for prefix in ("Mod+", "Mod+Shift+"):
+                position = text.index(f"{prefix}{digit} ", workspaces)
+                self.assertLess(
+                    position,
+                    monitors,
+                    f"{prefix}{digit} is outside Workspaces",
+                )
 
 
 class GroupingTest(unittest.TestCase):
