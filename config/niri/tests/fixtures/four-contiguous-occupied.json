@@ -1,0 +1,14 @@
+{
+  "workspaces": [
+    {"id": 21, "idx": 1, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": true, "is_focused": true, "active_window_id": 201},
+    {"id": 22, "idx": 2, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": false, "is_focused": false, "active_window_id": 202},
+    {"id": 23, "idx": 3, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": false, "is_focused": false, "active_window_id": 203},
+    {"id": 24, "idx": 4, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": false, "is_focused": false, "active_window_id": 204}
+  ],
+  "windows": [
+    {"id": 201, "title": "one", "app_id": "Alacritty", "workspace_id": 21, "is_focused": true, "is_floating": false},
+    {"id": 202, "title": "two", "app_id": "firefox", "workspace_id": 22, "is_focused": false, "is_floating": false},
+    {"id": 203, "title": "three", "app_id": "Alacritty", "workspace_id": 23, "is_focused": false, "is_floating": false},
+    {"id": 204, "title": "four", "app_id": "thunar", "workspace_id": 24, "is_focused": false, "is_floating": false}
+  ]
+}

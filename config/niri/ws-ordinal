@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Focus or move to the Nth displayed workspace on niri's focused output."""
+
+import argparse
+import json
+import os
+import socket
+import sys
+
+
+class HelperError(Exception):
+    """A failure that should be reported to the user without a traceback."""
+
+
+def positive_digit(value):
+    digit = int(value)
+    if digit < 1:
+        raise argparse.ArgumentTypeError("digit must be at least 1")
+    return digit
+
+
+def focused_output(workspaces):
+    for workspace in workspaces:
+        if workspace.get("is_focused"):
+            return workspace.get("output")
+    return None
+
+
+def displayed_workspaces(workspaces, windows):
+    output = focused_output(workspaces)
+    if output is None:
+        return []
+
+    occupied_ids = {window.get("workspace_id") for window in windows}
+    displayed = [
+        workspace
+        for workspace in workspaces
+        if workspace.get("output") == output
+        and (workspace.get("is_active") or workspace.get("id") in occupied_ids)
+    ]
+    displayed.sort(key=lambda workspace: workspace["idx"])
+    return displayed
+
+
+def choose_target(workspaces, windows, digit):
+    displayed = displayed_workspaces(workspaces, windows)
+    if not displayed:
+        return None
+    return displayed[min(digit, len(displayed)) - 1]
+
+
+def read_snapshot(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            snapshot = json.load(handle)
+    except OSError as error:
+        raise HelperError(f"cannot read state snapshot {path}: {error}") from error
+    except json.JSONDecodeError as error:
+        raise HelperError(f"invalid state snapshot {path}: {error}") from error
+    return snapshot.get("workspaces", []), snapshot.get("windows", [])
+
+
+def open_niri_socket():
+    path = os.environ.get("NIRI_SOCKET")
+    if not path:
+        raise HelperError("NIRI_SOCKET is not set")
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        sock.connect(path)
+    except OSError as error:
+        sock.close()
+        raise HelperError(f"cannot connect to niri at {path}: {error}") from error
+    return sock
+
+
+def unwrap(reply):
+    if isinstance(reply, dict) and "Err" in reply:
+        raise HelperError(f"niri refused the request: {reply['Err']}")
+    if isinstance(reply, dict) and "Ok" in reply:
+        return reply["Ok"]
+    return reply
+
+
+def request(sock, payload):
+    try:
+        sock.sendall(json.dumps(payload).encode("utf-8") + b"\n")
+        buffer = b""
+        while b"\n" not in buffer:
+            chunk = sock.recv(65536)
+            if not chunk:
+                break
+            buffer += chunk
+    except OSError as error:
+        raise HelperError(f"niri IPC failed: {error}") from error
+
+    line = buffer.partition(b"\n")[0]
+    if not line:
+        raise HelperError("niri closed the connection without replying")
+    try:
+        return json.loads(line)
+    except json.JSONDecodeError as error:
+        raise HelperError(f"niri sent an invalid reply: {error}") from error
+
+
+def live_state(sock):
+    workspaces = unwrap(request(sock, "Workspaces"))["Workspaces"]
+    windows = unwrap(request(sock, "Windows"))["Windows"]
+    return workspaces, windows
+
+
+def action_request(command, workspace_id):
+    reference = {"Id": workspace_id}
+    if command == "focus":
+        return {"Action": {"FocusWorkspace": {"reference": reference}}}
+    return {
+        "Action": {
+            "MoveColumnToWorkspace": {
+                "reference": reference,
+                "focus": True,
+            }
+        }
+    }
+
+
+def print_target(target):
+    if target is not None:
+        print(f"{target['idx']} {target['id']}")
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="ws-ordinal",
+        description="Act on the Nth displayed workspace of niri's focused output.",
+    )
+    subcommands = parser.add_subparsers(dest="command", required=True)
+    for name in ("focus", "move"):
+        subcommand = subcommands.add_parser(name)
+        subcommand.add_argument("digit", type=positive_digit, metavar="N")
+        subcommand.add_argument(
+            "--print",
+            dest="print_only",
+            action="store_true",
+            help="print the chosen workspace index and id instead of acting",
+        )
+        subcommand.add_argument(
+            "--state",
+            metavar="FILE",
+            help="read a state snapshot from FILE (requires --print)",
+        )
+    return parser
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.state and not args.print_only:
+        parser.error("--state requires --print")
+
+    try:
+        if args.state:
+            workspaces, windows = read_snapshot(args.state)
+            print_target(choose_target(workspaces, windows, args.digit))
+            return 0
+
+        with open_niri_socket() as sock:
+            workspaces, windows = live_state(sock)
+            target = choose_target(workspaces, windows, args.digit)
+            if target is None:
+                return 0
+            if args.print_only:
+                print_target(target)
+                return 0
+            unwrap(request(sock, action_request(args.command, target["id"])))
+        return 0
+    except HelperError as error:
+        print(f"ws-ordinal: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
