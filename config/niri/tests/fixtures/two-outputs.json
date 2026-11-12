@@ -1,0 +1,13 @@
+{
+  "workspaces": [
+    {"id": 51, "idx": 1, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": true, "is_focused": true, "active_window_id": 501},
+    {"id": 52, "idx": 2, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": false, "is_focused": false, "active_window_id": null},
+    {"id": 61, "idx": 1, "name": null, "output": "HDMI-A-1", "is_urgent": false, "is_active": true, "is_focused": false, "active_window_id": 601},
+    {"id": 62, "idx": 2, "name": null, "output": "HDMI-A-1", "is_urgent": false, "is_active": false, "is_focused": false, "active_window_id": 602}
+  ],
+  "windows": [
+    {"id": 501, "title": "focused screen", "app_id": "Alacritty", "workspace_id": 51, "is_focused": true, "is_floating": false},
+    {"id": 601, "title": "other screen one", "app_id": "firefox", "workspace_id": 61, "is_focused": false, "is_floating": false},
+    {"id": 602, "title": "other screen two", "app_id": "thunar", "workspace_id": 62, "is_focused": false, "is_floating": false}
+  ]
+}
