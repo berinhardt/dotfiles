@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+from typing import NamedTuple
 
 CONFIG = Path(__file__).resolve().parent.parent / "config.kdl"
 
@@ -53,7 +54,9 @@ def parse_chord(text):
     return frozenset(modifiers), key
 
 
-BIND_LINES = {}
+class Bind(NamedTuple):
+    action: str
+    line: str
 
 
 def parse_binds():
@@ -69,21 +72,20 @@ def parse_binds():
         chord = parse_chord(key_match.group(1))
         if chord in binds:
             raise AssertionError(f"duplicate bind: {key_match.group(1)}")
-        binds[chord] = action_match.group(1)
-        BIND_LINES[chord] = line
+        binds[chord] = Bind(action_match.group(1), line)
     return binds
 
 
 BINDS = parse_binds()
 
 
-def spawn_shell_command(text):
-    match = re.search(r'spawn-sh\s+"([^"]*)"', BIND_LINES[chord(text)])
-    return match.group(1) if match else None
-
-
-def chord(text):
+def chord_of(text):
     return parse_chord(text)
+
+
+def spawn_shell_command(text):
+    match = re.search(r'spawn-sh\s+"([^"]*)"', BINDS[chord_of(text)].line)
+    return match.group(1) if match else None
 
 
 class ConfigValidatorTest(unittest.TestCase):
@@ -102,7 +104,9 @@ class ConfigValidatorTest(unittest.TestCase):
 
 class KeptBindingsTest(unittest.TestCase):
     def assert_bound(self, text, action):
-        self.assertEqual(BINDS.get(chord(text)), action, f"{text} is not bound to {action}")
+        bind = BINDS.get(chord_of(text))
+        self.assertIsNotNone(bind, f"{text} is not bound")
+        self.assertEqual(bind.action, action, f"{text} is not bound to {action}")
 
     def test_columns_axis(self):
         self.assert_bound("Mod+H", "focus-column-left")
@@ -194,40 +198,57 @@ class KeptBindingsTest(unittest.TestCase):
 
 
 class RemovedBindingsTest(unittest.TestCase):
+    def assert_no_matching_binding(self, predicate, description):
+        matches = [
+            bind.line
+            for chord, bind in BINDS.items()
+            if predicate(chord, bind)
+        ]
+        self.assertEqual(matches, [], f"{description}: {matches}")
+
     def test_no_arrow_bindings(self):
         arrows = {"left", "right", "up", "down"}
-        found = [key for (_, key) in BINDS if key in arrows]
-        self.assertEqual(found, [])
+        self.assert_no_matching_binding(
+            lambda chord, bind: chord[1] in arrows,
+            "arrow bindings",
+        )
 
     def test_no_page_bindings(self):
-        found = [
-            key
-            for (_, key) in BINDS
-            if key in {"page_up", "page_down", "prior", "next"}
-        ]
-        self.assertEqual(found, [])
+        page_keys = {"page_up", "page_down", "prior", "next"}
+        self.assert_no_matching_binding(
+            lambda chord, bind: chord[1] in page_keys,
+            "page bindings",
+        )
 
     def test_no_wheel_bindings(self):
-        found = [key for (_, key) in BINDS if key and key.startswith("wheelscroll")]
-        self.assertEqual(found, [])
+        self.assert_no_matching_binding(
+            lambda chord, bind: chord[1] is not None
+            and chord[1].startswith("wheelscroll"),
+            "wheel bindings",
+        )
 
     def test_no_move_whole_workspace(self):
-        self.assertNotIn(chord("Mod+Ctrl+U"), BINDS)
-        self.assertNotIn(chord("Mod+Ctrl+I"), BINDS)
-        removed_actions = {
-            "move-workspace-down",
-            "move-workspace-up",
-        }
-        found = [action for action in BINDS.values() if action in removed_actions]
-        self.assertEqual(found, [])
+        removed_chords = {chord_of("Mod+Ctrl+U"), chord_of("Mod+Ctrl+I")}
+        removed_actions = {"move-workspace-down", "move-workspace-up"}
+        self.assert_no_matching_binding(
+            lambda chord, bind: chord in removed_chords
+            or bind.action in removed_actions,
+            "whole-workspace moves",
+        )
 
     def test_no_vertical_monitor_switching(self):
-        self.assertNotIn(chord("Mod+Ctrl+J"), BINDS)
-        self.assertNotIn(chord("Mod+Ctrl+K"), BINDS)
+        removed_chords = {chord_of("Mod+Ctrl+J"), chord_of("Mod+Ctrl+K")}
+        self.assert_no_matching_binding(
+            lambda chord, bind: chord in removed_chords,
+            "vertical monitor switching",
+        )
 
     def test_no_duplicate_overview_or_tabbed_toggle(self):
-        self.assertNotIn(chord("Mod+S"), BINDS)
-        self.assertNotIn(chord("Mod+V"), BINDS)
+        removed_chords = {chord_of("Mod+S"), chord_of("Mod+V")}
+        self.assert_no_matching_binding(
+            lambda chord, bind: chord in removed_chords,
+            "duplicate overview or tabbed toggle",
+        )
 
 
 HELPER_PATH = "~/.config/niri/ws-ordinal"
@@ -237,7 +258,9 @@ class DigitsTest(unittest.TestCase):
     def test_digits_focus_displayed_workspace_through_the_helper(self):
         for digit in range(1, 10):
             text = f"Mod+{digit}"
-            self.assertEqual(BINDS.get(chord(text)), "spawn-sh", f"{text} action")
+            self.assertEqual(
+                BINDS.get(chord_of(text)).action, "spawn-sh", f"{text} action"
+            )
             self.assertEqual(
                 spawn_shell_command(text),
                 f"{HELPER_PATH} focus {digit}",
@@ -247,7 +270,9 @@ class DigitsTest(unittest.TestCase):
     def test_shift_digits_move_the_column_through_the_helper(self):
         for digit in range(1, 10):
             text = f"Mod+Shift+{digit}"
-            self.assertEqual(BINDS.get(chord(text)), "spawn-sh", f"{text} action")
+            self.assertEqual(
+                BINDS.get(chord_of(text)).action, "spawn-sh", f"{text} action"
+            )
             self.assertEqual(
                 spawn_shell_command(text),
                 f"{HELPER_PATH} move {digit}",
@@ -259,7 +284,7 @@ class DigitsTest(unittest.TestCase):
             for text in (f"Mod+{digit}", f"Mod+Shift+{digit}"):
                 self.assertIn(
                     "repeat=false",
-                    BIND_LINES[chord(text)],
+                    BINDS[chord_of(text)].line,
                     f"{text} repeats",
                 )
 
