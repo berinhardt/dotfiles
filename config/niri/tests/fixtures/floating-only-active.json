@@ -1,0 +1,11 @@
+{
+  "workspaces": [
+    {"id": 71, "idx": 1, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": false, "is_focused": false, "active_window_id": 701},
+    {"id": 72, "idx": 2, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": true, "is_focused": true, "active_window_id": 702},
+    {"id": 73, "idx": 3, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": false, "is_focused": false, "active_window_id": null}
+  ],
+  "windows": [
+    {"id": 701, "title": "tiled", "app_id": "Alacritty", "workspace_id": 71, "is_focused": false, "is_floating": false},
+    {"id": 702, "title": "floating", "app_id": "firefox", "workspace_id": 72, "is_focused": true, "is_floating": true}
+  ]
+}

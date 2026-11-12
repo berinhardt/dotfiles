@@ -99,25 +99,6 @@
    padding: 2px 20px 2px 0;
 }
 
-/* Esto elimina cualquier cambio de fondo o borde al pasar el ratón */
-#workspaces button:hover,
-#workspaces button {
-    background: transparent; /* O el color de fondo que uses normalmente */
-    box-shadow: none;
-    text-shadow: none;
-    border: none;
-    transition: none; /* Evita animaciones de entrada/salida */
-    margin: 0;          /* sin espacio entre botones de workspace */
-    padding: 0;         /* números pegados entre sí */
-    border-width: 0;
-}
-#workspaces button label {
-    margin: 0;
-    padding: 0;
-}
-#workspaces {
-   margin-left: 10px;
-}
 #pulseaudio { margin-right: 10px; }
 
 /* ==========================================================================
@@ -127,6 +108,7 @@
 
 /* The capsule owns the inner padding; pills sit inside it. */
 #workspaces {
+  margin-left: 10px;
   padding: 2px 6px;
 }
 

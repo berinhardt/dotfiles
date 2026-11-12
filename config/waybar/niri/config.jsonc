@@ -17,6 +17,8 @@
     "battery",
     "pulseaudio",
   ],
+  // display-condition requires waybar >= 0.16. Waybar 0.15 silently ignores
+  // it and renders every workspace, including inactive empty ones.
   "niri/workspaces": {
     "disable-click": false,
     "all-outputs": false,

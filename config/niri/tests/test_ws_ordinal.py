@@ -50,16 +50,27 @@ class HelperDecisionTest:
     def test_digit_beyond_the_last_displayed_workspace_clamps_to_it(self):
         self.assert_target(9, "four-contiguous-occupied.json", "4 24\n")
 
-    def test_screen_with_nothing_displayed_does_nothing(self):
-        self.assert_target(1, "none-displayed.json", "")
+    def test_screen_whose_only_workspace_is_active_and_empty_targets_it(self):
+        self.assert_target(1, "active-empty-workspace.json", "1 81\n")
+        self.assert_target(9, "active-empty-workspace.json", "1 81\n")
+
+    def test_empty_workspaces_list_is_a_defensive_no_op(self):
+        # Defensive only: niri always keeps one active workspace per output, so
+        # this snapshot is unreachable. It guards the no-focused-output path.
+        self.assert_target(1, "empty-workspaces-list.json", "")
 
     def test_two_outputs_only_the_focused_one_is_counted(self):
         self.assert_target(1, "two-outputs.json", "1 51\n")
         self.assert_target(9, "two-outputs.json", "1 51\n")
 
-    def test_workspace_holding_only_floating_windows_counts(self):
-        self.assert_target(2, "floating-only-workspace.json", "2 72\n")
-        self.assert_target(9, "floating-only-workspace.json", "2 72\n")
+    def test_floating_only_workspace_is_absent_when_inactive(self):
+        self.assert_target(1, "floating-only-inactive.json", "1 71\n")
+        self.assert_target(2, "floating-only-inactive.json", "1 71\n")
+
+    def test_floating_only_workspace_is_displayed_when_active(self):
+        self.assert_target(1, "floating-only-active.json", "1 71\n")
+        self.assert_target(2, "floating-only-active.json", "2 72\n")
+        self.assert_target(9, "floating-only-active.json", "2 72\n")
 
 
 class FocusDecisionTest(HelperDecisionTest, unittest.TestCase):

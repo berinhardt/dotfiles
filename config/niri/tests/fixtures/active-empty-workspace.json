@@ -1,0 +1,6 @@
+{
+  "workspaces": [
+    {"id": 81, "idx": 1, "name": null, "output": "eDP-1", "is_urgent": false, "is_active": true, "is_focused": true, "active_window_id": null}
+  ],
+  "windows": []
+}

@@ -26,24 +26,26 @@ def focused_output(workspaces):
     return None
 
 
-def displayed_workspaces(workspaces, windows):
+def displayed_workspaces(workspaces):
     output = focused_output(workspaces)
     if output is None:
         return []
 
-    occupied_ids = {window.get("workspace_id") for window in windows}
     displayed = [
         workspace
         for workspace in workspaces
         if workspace.get("output") == output
-        and (workspace.get("is_active") or workspace.get("id") in occupied_ids)
+        and (
+            workspace.get("is_active")
+            or workspace.get("active_window_id") is not None
+        )
     ]
     displayed.sort(key=lambda workspace: workspace["idx"])
     return displayed
 
 
-def choose_target(workspaces, windows, digit):
-    displayed = displayed_workspaces(workspaces, windows)
+def choose_target(workspaces, digit):
+    displayed = displayed_workspaces(workspaces)
     if not displayed:
         return None
     return displayed[min(digit, len(displayed)) - 1]
@@ -57,7 +59,7 @@ def read_snapshot(path):
         raise HelperError(f"cannot read state snapshot {path}: {error}") from error
     except json.JSONDecodeError as error:
         raise HelperError(f"invalid state snapshot {path}: {error}") from error
-    return snapshot.get("workspaces", []), snapshot.get("windows", [])
+    return snapshot.get("workspaces", [])
 
 
 def open_niri_socket():
@@ -103,9 +105,7 @@ def request(sock, payload):
 
 
 def live_state(sock):
-    workspaces = unwrap(request(sock, "Workspaces"))["Workspaces"]
-    windows = unwrap(request(sock, "Windows"))["Windows"]
-    return workspaces, windows
+    return unwrap(request(sock, "Workspaces"))["Workspaces"]
 
 
 def action_request(command, workspace_id):
@@ -158,13 +158,13 @@ def main(argv=None):
 
     try:
         if args.state:
-            workspaces, windows = read_snapshot(args.state)
-            print_target(choose_target(workspaces, windows, args.digit))
+            workspaces = read_snapshot(args.state)
+            print_target(choose_target(workspaces, args.digit))
             return 0
 
         with open_niri_socket() as sock:
-            workspaces, windows = live_state(sock)
-            target = choose_target(workspaces, windows, args.digit)
+            workspaces = live_state(sock)
+            target = choose_target(workspaces, args.digit)
             if target is None:
                 return 0
             if args.print_only:
