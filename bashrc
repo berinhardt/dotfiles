@@ -1,7 +1,10 @@
 # ~/.bashrc: executed by bash(1) for non-login shells.
 # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
 # for examples
-
+if [ -d "$HOME/emsdk" ] && [ -z "${EMSDK:-}" ]; then
+   export EMSDK="$HOME/emsdk"
+   export PATH="$EMSDK/upstream/emscripten:$PATH"
+fi
 # If not running interactively, don't do anything
 case $- in
 *i*) ;;
