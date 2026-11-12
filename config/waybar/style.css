@@ -103,6 +103,13 @@
     text-shadow: none;
     border: none;
     transition: none; /* Evita animaciones de entrada/salida */
+    margin: 0;          /* sin espacio entre botones de workspace */
+    padding: 0;         /* números pegados entre sí */
+    border-width: 0;
+}
+#workspaces button label {
+    margin: 0;
+    padding: 0;
 }
 #workspaces {
    margin-left: 10px;
