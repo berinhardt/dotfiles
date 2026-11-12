@@ -18,9 +18,18 @@
     "pulseaudio",
   ],
   "niri/workspaces": {
-    "disable-click": true, // Opcional: también desactiva el clic
+    "disable-click": false,
     "all-outputs": false,
-    "format": "{value}"
+    "format": "{index}",
+    "display-condition": "only-populated"
+  },
+  "niri/window": {
+    "icon": true,
+    "icon-size": 18,
+    "separate-outputs": true,
+    "format": "{title}",
+    "max-length": 70,
+    "tooltip": true
   },
   "network": {
     "format-wifi": "<span color='#83c07c'> 󰤨 </span>{signalStrength}% ",

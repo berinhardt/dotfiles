@@ -1,3 +1,7 @@
+/* Niri bar: text-only workspace pills, no fills. */
+@define-color pill_focus_fg #fabd2f;
+@define-color pill_urgent_fg #fb4934;
+
 /* 全局设置 */
 * {
   font-family: "BitstreamWera Nerd Font";
@@ -115,3 +119,64 @@
    margin-left: 10px;
 }
 #pulseaudio { margin-right: 10px; }
+
+/* ==========================================================================
+   Niri bar — left section (workspace pills + focused app icon/title)
+   Text-only: the dark capsule stays the only background.
+   ========================================================================== */
+
+/* The capsule owns the inner padding; pills sit inside it. */
+#workspaces {
+  padding: 2px 6px;
+}
+
+/* ---- pill base ---------------------------------------------------------- */
+#workspaces button {
+  margin: 0 2px;
+  padding: 0 5px;
+  min-width: 22px;
+  min-height: 18px;
+  border-radius: 9px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+  transition: none;
+  color: #ebdbb2;
+}
+#workspaces button label {
+  margin: 0;
+  padding: 0;
+}
+
+/* Text-only hover: brighten the number, never fill the button. */
+#workspaces button:hover,
+#workspaces button:hover label {
+  background: transparent;
+  color: #d5c4a1;
+}
+
+/* ---- focused: accent text, no fill ------------------------------------- */
+#workspaces button.focused,
+#workspaces button.focused label {
+  background: transparent;
+  color: @pill_focus_fg;
+}
+
+/* ---- urgent: accent text, no fill -------------------------------------- */
+#workspaces button.urgent,
+#workspaces button.urgent label {
+  background: transparent;
+  color: @pill_urgent_fg;
+}
+
+/* ---- emptiness: no special style --------------------------------------- */
+/* display-condition: only-populated hides inactive empties; the active empty
+   workspace styles by focus state alone, so there is no .empty rule. */
+
+/* ---- focused app icon + title ------------------------------------------ */
+#window {
+  padding: 2px 16px 2px 10px;
+  font-style: italic;
+  font-weight: 500;
+}
