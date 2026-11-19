@@ -6,7 +6,7 @@ Install notes for this repository's `mobile` branch, in seven phases: assumption
 
 Start after a working Artix install with dinit, network and a normal sudo user; the base set is assumed rather than pinned: `base`, a kernel, bash, git, curl, sudo, grub, a network daemon, elogind, and a user-service spawner such as `userspawn`.
 
-The niri login depends on a working dinit user service, stated as a prerequisite and never managed: on a stock Artix install, `niri` and `niri.target` do not exist as dinit user services — `dbus-dintent-user` is installed before the service files are used — so `niri-session` fails until they do. Upstream ships the files — `resources/dinit/niri` and `resources/dinit/niri.target`, per [niri's packaging wiki](https://niri-wm.github.io/niri/Packaging-niri.html) — and this doc writes nothing: it does not create the files, does not version them, does not symlink them and does not enable the niri service; `niri-session` starts `niri.target` on each login.
+The niri login depends on a working dinit user service, stated as a prerequisite and never managed: on a stock Artix install, `niri` and `niri.target` do not exist as dinit user services — `dbus-dinit-user` is installed before the service files are used — so `niri-session` fails until they do. Upstream ships the files — `resources/dinit/niri` and `resources/dinit/niri.target`, per [niri's packaging wiki](https://niri-wm.github.io/niri/Packaging-niri.html) — and this doc writes nothing: it does not create the files, does not version them, does not symlink them and does not enable the niri service; `niri-session` starts `niri.target` on each login.
 
 Clone the repository on the `mobile` branch into `~/dotfiles`:
 
@@ -79,6 +79,7 @@ Then install the packages that get the machine to the bar:
 And the packages the shortcuts invoke — the terminal, launcher, file manager, screenshots, media keys, lock screen and editor:
 
 Skipping the second line is a stated option, not an error: the session starts, but the terminal, launcher, file manager, lock screen and editor are missing.
+
 `sudo pacman -Syu --needed firefox thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python neovim`
 
 The print-only check — `pacman -Q` followed by all 24 names, nothing else:
@@ -185,6 +186,6 @@ Enter the session at tuigreet and check what you see.
 - `Mod+1` focuses displayed workspace 1.
 - `Mod+Shift+Return` opens the ssh picker.
 - An empty audio module means no PulseAudio-protocol server is running, so the audio row or its autospawn is the cause.
-- The bar's text is in the wrong font — the stylesheet edit did not land.
+- If the bar's text does not match the expected font (for example it falls back to Adwaita Mono), the stylesheet edit did not land.
 
 If the greeter sends you straight back to the login screen, the dinit user service is the first thing to check: `pgrep -u "$USER" dinit`, then `dinitctl --user list`.
