@@ -4,15 +4,17 @@ Install notes for this repository's `mobile` branch, in seven phases: assumption
 
 ## Before you start
 
-The doc starts after a working Artix install with dinit, network and a normal sudo user; the base set is assumed rather than pinned: `base`, a kernel, bash, git, curl, sudo, grub, a network daemon, elogind, and a user-service spawner such as `userspawn`.
+Start after a working Artix install with dinit, network and a normal sudo user; the base set is assumed rather than pinned: `base`, a kernel, bash, git, curl, sudo, grub, a network daemon, elogind, and a user-service spawner such as `userspawn`.
 
-The niri login depends on a working dinit user service, stated as a prerequisite and never managed: on a stock Artix install, `niri` and `niri.target` do not exist as dinit user services, so `niri-session` fails until they do. Upstream ships the files — `resources/dinit/niri` and `resources/dinit/niri.target`, per [niri's packaging wiki](https://niri-wm.github.io/niri/Packaging-niri.html) — and this doc writes nothing: it does not create the files, does not version them, does not symlink them and does not enable the niri service; `niri-session` starts `niri.target` on each login.
+The niri login depends on a working dinit user service, stated as a prerequisite and never managed: on a stock Artix install, `niri` and `niri.target` do not exist as dinit user services — `dbus-dintent-user` is installed before the service files are used — so `niri-session` fails until they do. Upstream ships the files — `resources/dinit/niri` and `resources/dinit/niri.target`, per [niri's packaging wiki](https://niri-wm.github.io/niri/Packaging-niri.html) — and this doc writes nothing: it does not create the files, does not version them, does not symlink them and does not enable the niri service; `niri-session` starts `niri.target` on each login.
 
 Clone the repository on the `mobile` branch into `~/dotfiles`:
 
     git clone -b mobile https://github.com/berinhardt/dotfiles.git ~/dotfiles
 
 and `cd ~/dotfiles` so every later command runs from the checkout root.
+
+If `~/dotfiles` already exists and is non-empty, use it when it is this repository; otherwise choose another path and keep the later commands running from it.
 
 The previous session's legacy `config/hypr/` is never linked.
 
@@ -60,9 +62,11 @@ Footnote — package and binary: `greetd-tuigreet` provides `tuigreet`; `wl-clip
 
 Footnote — waybar: the bar's `display-condition: only-populated` requires waybar 0.16; with 0.15 every workspace renders, including inactive empty ones.
 
+Every row is in Artix's own repositories; no AUR helper and no `artix-archlinux-support` repository is needed.
+
 ## Packages
 
-On a stock Artix ISO dated 2026-04-02 or later, PipeWire is the default audio system and `pipewire-pulse` conflicts with `pulseaudio`. The doc never asserts the removal succeeded, and the remaining `pipewire`/`wireplumber` packages are harmless because this configuration does not use them. Remove the PulseAudio bridge first:
+On a stock Artix ISO dated 2026-04-02 or later, PipeWire is the default audio system and `pipewire-pulse` conflicts with `pulseaudio`. PulseAudio is pinned deliberately, against Artix's default; the `pulseaudio` table row is the choice. If the removal was skipped or reported nothing, continue: the remaining `pipewire`/`wireplumber` packages are harmless because this configuration does not use them. Remove the PulseAudio bridge first:
 
 `sudo pacman -Rns pipewire-pulse pipewire-pulse-dinit`
 
@@ -74,9 +78,8 @@ Then install the packages that get the machine to the bar:
 
 And the packages the shortcuts invoke — the terminal, launcher, file manager, screenshots, media keys, lock screen and editor:
 
-`sudo pacman -Syu --needed firefox thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python neovim`
-
 Skipping the second line is a stated option, not an error: the session starts, but the terminal, launcher, file manager, lock screen and editor are missing.
+`sudo pacman -Syu --needed firefox thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python neovim`
 
 The print-only check — `pacman -Q` followed by all 24 names, nothing else:
 
@@ -86,7 +89,7 @@ The command changes nothing and never installs; its exit status is not a pass/fa
 
 Binary version prints:
 
-`waybar --version` — expected `Waybar v0.16.0` or later.
+`waybar --version` — expected `Waybar v0.16.0` or later; 0.15 or earlier renders every workspace, including inactive empty ones.
 
 `niri --version` — expected `niri 26.04`; the printed commit suffix is not asserted.
 
@@ -106,7 +109,7 @@ Copy the repository's greetd drop-in over the packaged one, run from the checkou
 
 `sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml`
 
-The drop-in replaces the packaged default (`vt = 1`, agreety): it carries `user = "greeter"`, keeps the safe virtual terminal at `vt = 7`, and launches the greeter as tuigreet with `--cmd 'niri-session'`.
+The drop-in replaces the packaged default (`vt = 1`, agreety): it carries `user = "greeter"`, keeps the safe virtual terminal at `vt = 7`, and launches the greeter as tuigreet with `--cmd 'niri-session'`. The greeter runs on the seventh virtual terminal, clear of agetty's first six.
 
 Enable the service, then check that it started:
 
@@ -118,7 +121,7 @@ Never enable niri as a service: `niri-session` starts `niri.target` on each logi
 
 ## Dotfiles
 
-The farm links the checkout's `bashrc` and the six configuration directories `alacritty`, `foot`, `fuzzel`, `niri`, `nvim` and `waybar` from `config/`. The previous session's legacy directory is never linked.
+The farm links the checkout's `bashrc` and the six configuration directories `alacritty`, `foot`, `fuzzel`, `niri`, `nvim` and `waybar` from `config/`. The farm runs as the normal user from the checkout root.
 
 The farm is replace-on-rerun: remove the existing `~/.bashrc`, link it to the checkout's `bashrc`, create `~/.config`, and remove and link each of the six directories from `config/` into `~/.config/`:
 
@@ -162,7 +165,7 @@ Then run the editor once, so its plugins install from the lockfile rather than t
 
 `nvim`
 
-The doc does not carry the plugin versions — `lazy-lock.json` is the only source.
+Plugin versions come from `lazy-lock.json` — the only source.
 
 ## First login
 
@@ -181,5 +184,7 @@ Enter the session at tuigreet and check what you see.
 - `Print` copies a screenshot.
 - `Mod+1` focuses displayed workspace 1.
 - `Mod+Shift+Return` opens the ssh picker.
+- An empty audio module means no PulseAudio-protocol server is running, so the audio row or its autospawn is the cause.
+- The bar's text is in the wrong font — the stylesheet edit did not land.
 
 If the greeter sends you straight back to the login screen, the dinit user service is the first thing to check: `pgrep -u "$USER" dinit`, then `dinitctl --user list`.
