@@ -1,6 +1,6 @@
 # INSTALL.md
 
-Install notes for this repository's `mobile` branch, in five phases: assumptions, the pinned versions, the packages, the services, and the dotfiles.
+Install notes for this repository's `mobile` branch, in seven phases: assumptions, the pinned versions, the packages, the services, the dotfiles, the extras, and the first login.
 
 ## Before you start
 
@@ -146,4 +146,40 @@ A real directory at a link path is destroyed by design.
 
 The link targets are absolute, inside the checkout, so the checkout must stay put.
 
-End with the arrival check: `niri validate -c ~/.config/niri/config.kdl`.
+The arrival check: `niri validate -c ~/.config/niri/config.kdl`.
+
+## Extras
+
+The lock screen image comes from the grub theme; this step is for the image, not the boot menu.
+
+`sudo mkdir -p /boot/grub/themes`
+
+`sudo cp -rT boot/grub/themes/darta /boot/grub/themes/darta`
+
+The copy uses `-T`, so a second run replaces the destination in place instead of creating `darta/darta`. The lock binds the image at `/boot/grub/themes/darta/grub-arch.png`.
+
+Then run the editor once, so its plugins install from the lockfile rather than the doc:
+
+`nvim`
+
+The doc does not carry the plugin versions — `lazy-lock.json` is the only source.
+
+## First login
+
+Enter the session at tuigreet and check what you see.
+
+- The bar appears with its wallpaper.
+- A single window on the first workspace shows one pill numbered 1 — not a pill for the trailing empty workspace.
+- Closing the last window leaves the focused empty workspace's pill visible.
+- Each screen's bar describes that screen.
+- The bar's text is BitstromWera Nerd Font, not Adwaita Mono.
+- A volume key moves the audio module.
+- Right-clicking that module opens the volume control (`pavucontrol`).
+- `Mod+Return` opens a terminal.
+- `Mod+D` opens the launcher with Papirus icons.
+- `Mod+Z` shows the wallpaper image under the lock screen.
+- `Print` copies a screenshot.
+- `Mod+1` focuses displayed workspace 1.
+- `Mod+Shift+Return` opens the ssh picker.
+
+If the greeter sends you straight back to the login screen, the dinit user service is the first thing to check: `pgrep -u "$USER" dinit`, then `dinitctl --user list`.
