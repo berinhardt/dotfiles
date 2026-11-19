@@ -200,9 +200,9 @@ prefer-no-csd
 // See the binds section below for more spawn examples.
 
 // Waybar with a niri-specific config (Hyprland keeps using the default one).
-spawn-at-startup "waybar" "-c" "/home/darta/.config/waybar/niri/config.jsonc" "-s" "/home/darta/.config/waybar/style.css"
+spawn-sh-at-startup "waybar -c ~/.config/waybar/niri/config.jsonc -s ~/.config/waybar/style.css"
 spawn-at-startup "/usr/lib/hyprpolkitagent/hyprpolkitagent"
-spawn-at-startup "hyprpaper"
+spawn-sh-at-startup "hyprpaper -c ~/.config/niri/hyprpaper.conf"
 spawn-at-startup "alacritty"
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
