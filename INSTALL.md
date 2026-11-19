@@ -6,7 +6,7 @@ Install notes for this repository's `mobile` branch, in three phases: assumption
 
 The doc starts after a working Artix install with dinit, network and a normal sudo user; the base set is assumed rather than pinned: `base`, a kernel, bash, git, curl, sudo, grub, a network daemon, elogind, and a user-service spawner such as `userspawn`.
 
-The niri login depends on a working dinit user service, stated as a prerequisite and never managed: on a stock Artix install, `niri` and `niri.target` do not exist as dinit user services, so `niri-session` fails until they do. Upstream ships the files — `resources/dinit/niri` and `resources/dinit/niri.target`, per [niri's packaging wiki](https://niri-wm.github.io/niri/Packaging-niri.html) — and this doc writes nothing: it does not create the files, does not version them, does not symlink them and does not enable niri as a service; `niri-session` starts `niri.target` on each login.
+The niri login depends on a working dinit user service, stated as a prerequisite and never managed: on a stock Artix install, `niri` and `niri.target` do not exist as dinit user services, so `niri-session` fails until they do. Upstream ships the files — `resources/dinit/niri` and `resources/dinit/niri.target`, per [niri's packaging wiki](https://niri-wm.github.io/niri/Packaging-niri.html) — and this doc writes nothing: it does not create the files, does not version them, does not symlink them and does not enable the niri service; `niri-session` starts `niri.target` on each login.
 
 Clone the repository on the `mobile` branch into `~/dotfiles`:
 
@@ -89,3 +89,57 @@ Binary version prints:
 `waybar --version` — expected `Waybar v0.16.0` or later.
 
 `niri --version` — expected `niri 26.04`; the printed commit suffix is not asserted.
+
+## Services
+
+The machine's login needs greetd: it starts the session at login, and niri is started per login by `niri-session`. The service phase is greetd's path; niri is deliberately not a service here.
+
+Guard the `greeter` user idempotently:
+
+`id greeter >/dev/null 2>&1 || sudo useradd -r -d / -s /usr/bin/nologin greeter`
+
+Create the log directory dinit needs before it starts the service:
+
+`sudo install -d /var/log/dinit`
+
+Copy the repository's greetd drop-in over the packaged one, run from the checkout root:
+
+`sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml`
+
+The drop-in replaces the packaged default (`vt = 1`, agreety): it carries `user = "greeter"`, keeps the safe virtual terminal at `vt = 7`, and launches the greeter as tuigreet with `--cmd 'niri-session'`.
+
+Enable the service, then check that it started:
+
+`sudo dinitctl enable greetd`
+
+`dinitctl status greetd`
+
+Never enable niri as a service: `niri-session` starts `niri.target` on each login, and a user service makes it refuse to start.
+
+## Dotfiles
+
+The farm links the checkout's `bashrc` and the six configuration directories `alacrirty`, `foot`, `fuzzel`, `niri`, `nvim` and `waybar` from `config/`. `config/hypr` is excluded: the previous session's legacy tree is never linked.
+
+The farm is replace-on-rerun: remove the existing `~/.bashrc`, link it to the checkout's `bashrc`, create `~/.config`, and remove and link each of the six directories from `config/` into `~/.config/`:
+
+`rm -f ~/.bashrc`
+
+`ln -s "$PWD/bashrc" ~/.bashrc`
+
+`mkdir -p ~/.config`
+
+`ln -s "$PWD/config/alacrirty" ~/.config/alacrirty`
+
+`ln -s "$PWD/config/foot" ~/.config/foot`
+
+`ln -s "$PWD/config/fuzzel" ~/.config/fuzzel`
+
+`ln -s "$PWD/config/niri" ~/.config/niri`
+
+`ln -s "$PWD/config/nvim" ~/.config/nvim`
+
+`ln -s "$PWD/config/waybar" ~/.config/waybar`
+
+The link targets are absolute, inside the checkout, so the checkout must stay put.
+
+End with the arrival check: `niri validate -c ~/.config/niri/config.kdl`.
