@@ -5,6 +5,7 @@ if [ -d "$HOME/emsdk" ] && [ -z "${EMSDK:-}" ]; then
    export EMSDK="$HOME/emsdk"
    export PATH="$EMSDK/upstream/emscripten:$PATH"
 fi
+export PATH="$HOME/.local/bin/:$PATH"
 # If not running interactively, don't do anything
 case $- in
 *i*) ;;
