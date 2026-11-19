@@ -1,6 +1,6 @@
 # INSTALL.md
 
-Install notes for this repository's `mobile` branch, in three phases: assumptions, the pinned versions, and the packages.
+Install notes for this repository's `mobile` branch, in five phases: assumptions, the pinned versions, the packages, the services, and the dotfiles.
 
 ## Before you start
 
@@ -118,7 +118,7 @@ Never enable niri as a service: `niri-session` starts `niri.target` on each logi
 
 ## Dotfiles
 
-The farm links the checkout's `bashrc` and the six configuration directories `alacrirty`, `foot`, `fuzzel`, `niri`, `nvim` and `waybar` from `config/`. `config/hypr` is excluded: the previous session's legacy tree is never linked.
+The farm links the checkout's `bashrc` and the six configuration directories `alacritty`, `foot`, `fuzzel`, `niri`, `nvim` and `waybar` from `config/`. The previous session's legacy directory is never linked.
 
 The farm is replace-on-rerun: remove the existing `~/.bashrc`, link it to the checkout's `bashrc`, create `~/.config`, and remove and link each of the six directories from `config/` into `~/.config/`:
 
@@ -128,7 +128,11 @@ The farm is replace-on-rerun: remove the existing `~/.bashrc`, link it to the ch
 
 `mkdir -p ~/.config`
 
-`ln -s "$PWD/config/alacrirty" ~/.config/alacrirty`
+`rm -rf ~/.config/alacritty ~/.config/foot ~/.config/fuzzel ~/.config/niri ~/.config/nvim ~/.config/waybar`
+
+A real directory at a link path is destroyed by design.
+
+`ln -s "$PWD/config/alacritty" ~/.config/alacritty`
 
 `ln -s "$PWD/config/foot" ~/.config/foot`
 
