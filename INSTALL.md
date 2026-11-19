@@ -1,0 +1,91 @@
+# INSTALL.md
+
+Install notes for this repository's `mobile` branch, in three phases: assumptions, the pinned versions, and the packages.
+
+## Before you start
+
+The doc starts after a working Artix install with dinit, network and a normal sudo user; the base set is assumed rather than pinned: `base`, a kernel, bash, git, curl, sudo, grub, a network daemon, elogind, and a user-service spawner such as `userspawn`.
+
+The niri login depends on a working dinit user service, stated as a prerequisite and never managed: on a stock Artix install, `niri` and `niri.target` do not exist as dinit user services, so `niri-session` fails until they do. Upstream ships the files — `resources/dinit/niri` and `resources/dinit/niri.target`, per [niri's packaging wiki](https://niri-wm.github.io/niri/Packaging-niri.html) — and this doc writes nothing: it does not create the files, does not version them, does not symlink them and does not enable niri as a service; `niri-session` starts `niri.target` on each login.
+
+Clone the repository on the `mobile` branch into `~/dotfiles`:
+
+    git clone -b mobile https://github.com/berinhardt/dotfiles.git ~/dotfiles
+
+and `cd ~/dotfiles` so every later command runs from the checkout root.
+
+The previous session's legacy `config/hypr/` is never linked.
+
+## Pinned versions
+
+Versions are the reference machine's `pacman -Q` output, captured 2026-11-18. The table is a snapshot, not a target: a later install may print a newer `pkgrel`, and the print-only check in Packages is never a failure signal — compare the printed names and versions to the table.
+
+Group one — log in and see the bar:
+
+| Package | Repo | Version |
+| --- | --- | --- |
+| niri | world | 26.04-1 |
+| waybar | world | 0.16.0-1 |
+| greetd | world | 0.10.3-2.1 |
+| greetd-dinit | world | 20230923-3 † |
+| greetd-tuigreet | world | 0.11.1-2 |
+| alacritty | world | 0.17.0-1 |
+| fuzzel | galaxy | 1.15.0-2 |
+| hyprpaper | world | 0.8.5-3 |
+| hyprpolkitagent | world | 0.2.0-3 |
+| dbus-dinit-user | system | 20250819-3 † |
+| pulseaudio | world | 17.0+r134+g77d25a1e6-2 |
+| ttf-bitstream-vera-mono-nerd | galaxy | 3.5.1-2 |
+| papirus-icon-theme | world | 20260801-1 † |
+
+Group two — everything else the configs invoke:
+
+| Package | Repo | Version |
+| --- | --- | --- |
+| firefox | galaxy | 160.0-1 |
+| thunar | galaxy | 4.20.10-1 |
+| pavucontrol | world | 1:6.2-2 † |
+| playerctl | world | 2.4.1-5 |
+| brightnessctl | world | 0.5.1-3 |
+| swaylock | world | 1.8.6-1 |
+| slurp | world | 1.5.0-2 |
+| grim | world | 1.5.0-2 |
+| wl-clipboard | world | 1:2.3.0-1 |
+| python | system | 3.14.10-1 |
+| neovim | world | 0.12.6-1 |
+
+Footnote †: not present on the reference machine at capture time; the version is Artix's repository version from the same date.
+
+Footnote — package and binary: `greetd-tuigreet` provides `tuigreet`; `wl-clipboard` provides `wl-copy`/`wl-paste`; `neovim` provides `nvim`; `python` provides `python3`; `pulseaudio` is the server behind `pactl`, which arrives through `libpulse`; `hyprpolkitagent` has no PATH binary and is spawned from its absolute path.
+
+Footnote — waybar: the bar's `display-condition: only-populated` requires waybar 0.16; with 0.15 every workspace renders, including inactive empty ones.
+
+## Packages
+
+On a stock Artix ISO dated 2026-04-02 or later, PipeWire is the default audio system and `pipewire-pulse` conflicts with `pulseaudio`. The doc never asserts the removal succeeded, and the remaining `pipewire`/`wireplumber` packages are harmless because this configuration does not use them. Remove the PulseAudio bridge first:
+
+`sudo pacman -Rns pipewire-pulse pipewire-pulse-dinit`
+
+If `pipewire-pulse` is not installed, skip this line.
+
+Then install the packages that get the machine to the bar:
+
+`sudo pacman -Syu --needed niri waybar greetd greetd-dinit greetd-tuigreet alacritty fuzzel hyprpaper hyprpolkitagent dbus-dinit-user pulseaudio ttf-bitstream-vera-mono-nerd papirus-icon-theme`
+
+And the packages the shortcuts invoke — the terminal, launcher, file manager, screenshots, media keys, lock screen and editor:
+
+`sudo pacman -Syu --needed firefox thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python neovim`
+
+Skipping the second line is a stated option, not an error: the session starts, but the terminal, launcher, file manager, lock screen and editor are missing.
+
+The print-only check — `pacman -Q` followed by all 24 names, nothing else:
+
+pacman -Q niri waybar greetd greetd-dinit greetd-tuigreet alacritty fuzzel hyprpaper hyprpolkitagent dbus-dinit-user pulseaudio ttf-bitstream-vera-mono-nerd papirus-icon-theme firefox thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python neovim
+
+The command changes nothing and never installs; its exit status is not a pass/fail signal — the reader compares the printed names and versions to the table.
+
+Binary version prints:
+
+`waybar --version` — expected `Waybar v0.16.0` or later.
+
+`niri --version` — expected `niri 26.04`; the printed commit suffix is not asserted.
