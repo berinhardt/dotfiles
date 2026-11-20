@@ -1,6 +1,6 @@
 # INSTALL.md
 
-Install notes for this repository's `mobile-debian` branch on Debian 13, in nine phases: assumptions, niri, the pinned versions, the packages, waybar, the services, the dotfiles, the extras, and the first login.
+Install notes for this repository's `mobile-debian` branch on Debian 13, in ten phases: assumptions, niri, the pinned versions, the packages, waybar, the services, the console, the dotfiles, the extras, and the first login.
 
 ## Before you start
 
@@ -191,6 +191,26 @@ Enable and restart the unit, then check that it started:
 A failed start is diagnosed with `journalctl -u greetd -b --no-pager`. The Debian unit is aliased to `display-manager.service`, so no separate display-manager selection is needed.
 
 Never enable niri as a system service: `niri-session` starts the systemd user service `niri.service` on each login. There is no dinit user service, `/var/log/dinit` directory or `dinitctl` command in this install.
+
+## Console
+
+The console banner is the repository's `etc/issue`. Install it over Debian's default:
+
+`sudo install -Dm644 etc/issue /etc/issue`
+
+The banner draws the CG logo with the half-block glyphs `▀` (U+2580) and `▄` (U+2584). Trixie's default console font, `Lat15-Fixed16`, does not map either glyph, so the logo would render with gaps. `Ethiopian-Fixed16` (already in `/usr/share/consolefonts` from `console-setup`) is the same 8x16 Fixed face — 490 of its glyphs are byte-identical to `Lat15-Fixed16` — and maps `▀`, `▄` and `█`. Select it in `/etc/default/console-setup` (setting `FONT` takes precedence over `CODESET`, `FONTFACE` and `FONTSIZE`):
+
+`FONT="Ethiopian-Fixed16.psf.gz"`
+
+Then regenerate the console configuration and the cached early-boot font:
+
+`sudo setupcon --save`
+
+The arrival check on tty1–6 is `printf '\u2580\u2584\u2588\n'`, expected `▀▄█`.
+
+`Ethiopian-Fixed16` is a 512-glyph font, which the framebuffer console accepts; the VGA 16-to-8 colour fallback only applies to VGA text mode. It drops 38 Latin-9 characters (including `Å Ø Ý Ð Š Ž ƒ`). If those matter, keep `Lat15-Fixed16` and load an 8x16 companion font that maps U+2580 and U+2584 next to it instead.
+
+agetty reads the banner when it starts, so log out and back in, or restart the getty unit from another VT, to see the new issue.
 
 ## Dotfiles
 
