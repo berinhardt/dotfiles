@@ -15,7 +15,7 @@
     "network",
     "tray",
     "battery",
-    "pulseaudio",
+    "wireplumber",
   ],
   // display-condition requires waybar >= 0.16. Waybar 0.15 silently ignores
   // it and renders every workspace, including inactive empty ones.
@@ -53,24 +53,17 @@
     "format-icons": ["󰂎", "󰁼", "󰁿", "󰂁", "󰁹"],
     "tooltip": true
   },
-  "pulseaudio": {
+  "wireplumber": {
     "format": "{icon} {volume}% ",
     "format-muted": "<span color='#fb4934'> 󰖁 </span> 0% ",
-    "format-icons": {
-      "headphone": "<span color='#d3869b'>  </span>",
-      "hands-free": "<span color='#d3869b'>  </span>",
-      "headset": "<span color='#d3869b'>  </span>",
-      "phone": "<span color='#8ec07c'>  </span>",
-      "portable": "<span color='#8ec07c'>  </span>",
-      "car": "<span color='#fabd2f'>  </span>",
-      "default": [
-        "<span color='#928374'>  </span>",
-        "<span color='#fabd2f'>  </span>",
-        "<span color='#b8bb26'>  </span>"
-      ]
-    },
+    "format-icons": [
+      "<span color='#928374'>  </span>",
+      "<span color='#fabd2f'>  </span>",
+      "<span color='#b8bb26'>  </span>"
+    ],
+    "scroll-step": 5,
     "on-click-right": "pavucontrol -t 3",
-    "on-click": "pactl -- set-sink-mute 0 toggle",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
   },
   "memory": {
     "format": "<span color='#d3869b'>  </span>{percentage}% ",

@@ -1,16 +1,16 @@
 # INSTALL.md
 
-Install notes for this repository's `mobile` branch, in seven phases: assumptions, the pinned versions, the packages, the services, the dotfiles, the extras, and the first login.
+Install notes for this repository's `mobile-debian` branch on Debian 13, in nine phases: assumptions, niri, the pinned versions, the packages, waybar, the services, the dotfiles, the extras, and the first login.
 
 ## Before you start
 
-Start after a working Artix install with dinit, network and a normal sudo user; the base set is assumed rather than pinned: `base`, a kernel, bash, git, curl, sudo, grub, a network daemon, elogind, and a user-service spawner such as `userspawn`.
+Start after a working Debian 13 (trixie) install with systemd, network and a normal sudo user; the base set is assumed rather than pinned: a kernel, bash, git, curl, sudo, grub, a network daemon and systemd-logind. There is no dinit, elogind or user-service spawner to install: Debian's systemd user manager starts the niri user service.
 
-The niri login depends on a working dinit user service, stated as a prerequisite and never managed: on a stock Artix install, `niri` and `niri.target` do not exist as dinit user services — `dbus-dinit-user` is installed before the service files are used — so `niri-session` fails until they do. Upstream ships the files — `resources/dinit/niri` and `resources/dinit/niri.target`, per [niri's packaging wiki](https://niri-wm.github.io/niri/Packaging-niri.html) — and this doc writes nothing: it does not create the files, does not version them, does not symlink them and does not enable the niri service; `niri-session` starts `niri.target` on each login.
+The niri login depends on a working systemd user manager, stated as a prerequisite and never managed: the niri package built in the Niri phase installs `niri-session`, `niri.service` and `niri-shutdown.target` into `/usr/lib/systemd/user`; greetd's PAM session starts the user manager, and `niri-session` starts `niri.service` on each login. This doc does not create or enable a niri service.
 
-Clone the repository on the `mobile` branch into `~/dotfiles`:
+Clone the repository on the `mobile-debian` branch into `~/dotfiles`:
 
-    git clone -b mobile https://github.com/berinhardt/dotfiles.git ~/dotfiles
+    git clone -b mobile-debian https://github.com/berinhardt/dotfiles.git ~/dotfiles
 
 and `cd ~/dotfiles` so every later command runs from the checkout root.
 
@@ -18,107 +18,179 @@ If `~/dotfiles` already exists and is non-empty, use it when it is this reposito
 
 The previous session's legacy `config/hypr/` is never linked.
 
+## Niri
+
+Niri is a prerequisite and is not in Debian trixie. Build the pinned v26.04 release from source; the resulting package installs `niri`, `niri-session`, the Wayland session entry and the systemd user units.
+
+If `~/niri` does not exist, clone the release:
+
+    git clone --branch v26.04 --depth 1 https://github.com/niri-wm/niri.git ~/niri
+
+Install the build dependencies listed in `~/niri/PACKAGES`:
+
+    sudo apt install rustup gcc clang libudev-dev libgbm-dev libxkbcommon-dev libegl1-mesa-dev libwayland-dev libinput-dev libdbus-1-dev libsystemd-dev libseat-dev libpipewire-0.3-dev libpango1.0-dev libdisplay-info-dev
+
+Select stable Rust and install the Debian packager:
+
+    rustup default stable
+    cargo install cargo-deb
+
+Build and install the package from the source checkout:
+
+    cd ~/niri
+    cargo deb
+    sudo dpkg -i target/debian/niri*.deb
+    sudo apt install -f
+
+The result is `target/debian/niri_26.4.0-1_amd64.deb`. Its declared dependencies are `alacritty` and `fuzzel`; `apt install -f` installs them. The installed binary prints `niri 26.04`; the package version is `26.4.0-1`.
+
 ## Pinned versions
 
-Versions are the reference machine's `pacman -Q` output, captured 2026-11-18. The table is a snapshot, not a target: a later install may print a newer `pkgrel`, and the print-only check in Packages is never a failure signal — compare the printed names and versions to the table.
+Versions are the reference machine's `dpkg-query -W` and `apt-cache policy` output, captured 2026-11-19. The table is a snapshot, not a target: Debian may print a newer `+deb13uN` or `~deb13uN` suffix, and the print-only check in Packages is never a failure signal — compare the printed names and versions to the table.
 
 Group one — log in and see the bar:
 
-| Package | Repo | Version |
+| Package | Source | Version |
 | --- | --- | --- |
-| niri | world | 26.04-1 |
-| waybar | world | 0.16.0-1 |
-| greetd | world | 0.10.3-2.1 |
-| greetd-dinit | world | 20230923-3 † |
-| greetd-tuigreet | world | 0.11.1-2 |
-| alacritty | world | 0.17.0-1 |
-| fuzzel | galaxy | 1.15.0-2 |
-| hyprpaper | world | 0.8.5-3 |
-| hyprpolkitagent | world | 0.2.0-3 |
-| dbus-dinit-user | system | 20250819-3 † |
-| pulseaudio | world | 17.0+r134+g77d25a1e6-2 |
-| ttf-bitstream-vera-mono-nerd | galaxy | 3.5.1-2 |
-| papirus-icon-theme | world | 20260801-1 † |
+| niri | source v26.04 | 26.4.0-1 |
+| waybar | source 0.16.0 | 0.16.0 |
+| greetd | trixie | 0.10.3-4 |
+| tuigreet | trixie | 0.9.1-5 |
+| alacritty | trixie | 0.15.1-3 |
+| fuzzel | trixie | 1.12.0+ds-1 |
+| swaybg | trixie | 1.2.1-1 |
+| lxpolkit | trixie | 0.5.6-2 |
+| pipewire-audio | trixie | 1.4.2-1 |
+| wireplumber | trixie | 0.5.8-2 |
+| BitstromWera Nerd Font | nerd-fonts release | 3.x |
+| papirus-icon-theme | trixie | 20250501-1 |
 
 Group two — everything else the configs invoke:
 
-| Package | Repo | Version |
+| Package | Source | Version |
 | --- | --- | --- |
-| firefox | galaxy | 160.0-1 |
-| thunar | galaxy | 4.20.10-1 |
-| pavucontrol | world | 1:6.2-2 † |
-| playerctl | world | 2.4.1-5 |
-| brightnessctl | world | 0.5.1-3 |
-| swaylock | world | 1.8.6-1 |
-| slurp | world | 1.5.0-2 |
-| grim | world | 1.5.0-2 |
-| wl-clipboard | world | 1:2.3.0-1 |
-| python | system | 3.14.10-1 |
-| neovim | world | 0.12.6-1 |
+| firefox-esr | trixie-security | 153.7.0esr-1~deb13u1 |
+| thunar | trixie | 4.20.2-1+deb13u1 |
+| pavucontrol | trixie | 6.1-1 |
+| playerctl | trixie | 2.4.1-3 |
+| brightnessctl | trixie | 0.5.1-3.1 |
+| swaylock | trixie | 1.8.2-1 |
+| slurp | trixie | 1.5.0-1 |
+| grim | trixie | 1.4.0+ds-2+b1 |
+| wl-clipboard | trixie | 2.2.1-2 |
+| python3 | trixie | 3.13.5-1 |
+| neovim | upstream tarball | 0.11.2 or later |
 
-Footnote †: not present on the reference machine at capture time; the version is Artix's repository version from the same date.
+Footnote — package and binary: `tuigreet` provides `tuigreet`; `wl-clipboard` provides `wl-copy`/`wl-paste`; the upstream Neovim tarball provides `nvim`; `python3` provides `python3`; `pipewire-audio` pulls `pipewire-pulse` for PulseAudio-protocol clients such as `pavucontrol`; `wireplumber` provides `wpctl`; `firefox-esr` provides both `firefox` and `firefox-esr`; `lxpolkit` is the polkit authentication agent.
 
-Footnote — package and binary: `greetd-tuigreet` provides `tuigreet`; `wl-clipboard` provides `wl-copy`/`wl-paste`; `neovim` provides `nvim`; `python` provides `python3`; `pulseaudio` is the server behind `pactl`, which arrives through `libpulse`; `hyprpolkitagent` has no PATH binary and is spawned from its absolute path.
+Footnote — niri: trixie does not package niri. The Niri phase builds 26.04 from source; the package version is `26.4.0-1` and the binary prints `niri 26.04`.
 
-Footnote — waybar: the bar's `display-condition: only-populated` requires waybar 0.16; with 0.15 every workspace renders, including inactive empty ones.
+Footnote — waybar: the bar's `display-condition: only-populated` requires waybar 0.16. The waybar phase builds 0.16.0 from source because trixie ships 0.12.0, which renders every workspace, including inactive empty ones.
 
-Every row is in Artix's own repositories; no AUR helper and no `artix-archlinux-support` repository is needed.
+Footnote — font: there is no BitstromWera Nerd Font package in trixie; the Extras phase installs the Nerd Fonts release into `~/.local/share/fonts`.
+
+Every apt row is in Debian 13 main or Debian security. No third-party apt repository is used; niri, waybar, Neovim and the font come from upstream.
 
 ## Packages
 
-On a stock Artix ISO dated 2026-04-02 or later, PipeWire is the default audio system and `pipewire-pulse` conflicts with `pulseaudio`. PulseAudio is pinned deliberately, against Artix's default; the `pulseaudio` table row is the choice. If the removal was skipped or reported nothing, continue: the remaining `pipewire`/`wireplumber` packages are harmless because this configuration does not use them. Remove the PulseAudio bridge first:
+Refresh the package index:
 
-`sudo pacman -Rns pipewire-pulse pipewire-pulse-dinit`
+`sudo apt update`
 
-If `pipewire-pulse` is not installed, skip this line.
+Install the tools the later phases and the editor need:
+
+`sudo apt install curl ca-certificates unzip ripgrep fd-find fzf`
+
+`fd-find` installs the `fdfind` binary; LazyVim accepts either `fd` or `fdfind`.
 
 Then install the packages that get the machine to the bar:
 
-`sudo pacman -Syu --needed niri waybar greetd greetd-dinit greetd-tuigreet alacritty fuzzel hyprpaper hyprpolkitagent dbus-dinit-user pulseaudio ttf-bitstream-vera-mono-nerd papirus-icon-theme`
+`sudo apt install greetd tuigreet alacritty fuzzel thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python3 papirus-icon-theme lxpolkit swaybg pipewire-audio firefox-esr`
 
-And the packages the shortcuts invoke — the terminal, launcher, file manager, screenshots, media keys, lock screen and editor:
+Debian's audio system is PipeWire, not PulseAudio. `pipewire-audio` pulls in `wireplumber`, `pipewire-pulse` and `pipewire-alsa`; the configuration uses WirePlumber directly through `wpctl`, while `pavucontrol` and other PulseAudio-protocol clients reach PipeWire through `pipewire-pulse`. Do not install `pulseaudio`: it conflicts with `pipewire-audio`.
 
-Skipping the second line is a stated option, not an error: the session starts, but the terminal, launcher, file manager, lock screen and editor are missing.
+Do not install `waybar` from apt: trixie ships 0.12.0, which cannot hide inactive empty workspaces. The waybar phase builds 0.16.0 from source. Do not install `niri` from apt either: trixie does not package it, and the Niri phase already built it.
 
-`sudo pacman -Syu --needed firefox thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python neovim`
+`firefox-esr` provides both `/usr/bin/firefox` and `/usr/bin/firefox-esr`, so the `Mod+Space` binding works unchanged.
 
-The print-only check — `pacman -Q` followed by all 24 names, nothing else:
+`foot` is optional: the farm links its config, but the session uses `alacritty`.
 
-pacman -Q niri waybar greetd greetd-dinit greetd-tuigreet alacritty fuzzel hyprpaper hyprpolkitagent dbus-dinit-user pulseaudio ttf-bitstream-vera-mono-nerd papirus-icon-theme firefox thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python neovim
+`sudo apt install foot`
 
-The command changes nothing and never installs; its exit status is not a pass/fail signal — the reader compares the printed names and versions to the table.
+The print-only check — `dpkg-query` followed by the apt-installed names, nothing else. Waybar is omitted because the next phase installs it:
+
+    dpkg-query -W -f='${Package} ${Version}\n' niri greetd tuigreet alacritty fuzzel thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python3 papirus-icon-theme lxpolkit swaybg pipewire-audio wireplumber firefox-esr
+
+The command changes nothing and never installs; a missing name prints an error, and the exit status is not a pass/fail signal — the reader compares the printed names and versions to the table.
 
 Binary version prints:
 
-`waybar --version` — expected `Waybar v0.16.0` or later; 0.15 or earlier renders every workspace, including inactive empty ones.
-
 `niri --version` — expected `niri 26.04`; the printed commit suffix is not asserted.
+
+`waybar --version` — checked after the waybar phase; expected `Waybar v0.16.0`.
+
+`command -v wpctl` — expected `/usr/bin/wpctl`; `wpctl` comes from `wireplumber`.
+
+## Waybar
+
+Trixie ships waybar 0.12.0, whose `niri/workspaces` module has no `display-condition: only-populated`; it renders every workspace, including inactive empty ones. Build the pinned 0.16.0 from source into `/usr/local`; do not install the apt package.
+
+Install the build dependencies:
+
+    sudo apt install build-essential meson ninja-build cmake pkgconf scdoc git libgtkmm-3.0-dev libjsoncpp-dev libsigc++-2.0-dev libfmt-dev libspdlog-dev libwayland-dev wayland-protocols libxkbregistry-dev libgtk-layer-shell-dev libdbusmenu-gtk3-dev libnl-3-dev libnl-genl-3-dev libupower-glib-dev libinput-dev libevdev-dev libsystemd-dev libudev-dev libpipewire-0.3-dev libwireplumber-0.5-dev
+
+Trixie's `wayland-protocols` is 1.44, but `ext-background-effect-v1` only appeared in 1.45. Waybar 0.16 still guards that protocol with `>= 1.41`, so raise the guard to 1.45. This disables Waybar's optional bar-blur support, which this configuration does not use.
+
+Clone the pinned release and apply the guard before configuring:
+
+    mkdir -p ~/build
+    cd ~/build
+    git clone --depth 1 --branch 0.16.0 https://github.com/Alexays/Waybar.git
+    cd Waybar
+    sed -i "s/version_compare('>=1.41')/version_compare('>=1.45')/" meson.build protocol/meson.build
+
+Configure with only the modules this configuration uses, and with downloads disabled so a missing dependency fails instead of silently fetching a subproject:
+
+    meson setup build --prefix=/usr/local -Dniri=true -Dmango=false -Dumbriel=false -Dwireplumber=enabled -Dpulseaudio=disabled -Dcava=disabled -Dtests=disabled -Dman-pages=enabled -Djack=disabled -Dsndio=disabled -Dmpd=disabled -Dgps=disabled -Dwwan=disabled -Dmpris=disabled --wrap-mode=nodownload
+
+Build and install:
+
+    ninja -C build
+    sudo ninja -C build install
+    sudo ldconfig
+    hash -r
+
+The install lands in `/usr/local/bin/waybar`, which precedes any apt copy in `/usr/bin`. A rerun after a source or option change starts with `rm -rf build`.
+
+The arrival check:
+
+`waybar --version` — expected `Waybar v0.16.0`.
+
+If bar blur is wanted later, build `wayland-protocols` 1.45 or newer into `/usr/local` instead of patching the guard, then rebuild Waybar without the `sed` line.
 
 ## Services
 
-The machine's login needs greetd: it starts the session at login, and niri is started per login by `niri-session`. The service phase is greetd's path; niri is deliberately not a service here.
+The machine's login needs greetd: it starts the session at boot, and niri is started per login by `niri-session`. The service phase is greetd's systemd unit; niri is deliberately not a system service.
 
-Guard the `greeter` user idempotently:
-
-`id greeter >/dev/null 2>&1 || sudo useradd -r -d / -s /usr/bin/nologin greeter`
-
-Create the log directory dinit needs before it starts the service:
-
-`sudo install -d /var/log/dinit`
+Installing the `greetd` package in the Packages phase creates the `_greetd` system user and enables the packaged unit. That unit may already be running with its default agreety configuration on virtual terminal 7; the restart below replaces it with the repository's drop-in.
 
 Copy the repository's greetd drop-in over the packaged one, run from the checkout root:
 
 `sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml`
 
-The drop-in replaces the packaged default (`vt = 1`, agreety): it carries `user = "greeter"`, keeps the safe virtual terminal at `vt = 7`, and launches the greeter as tuigreet with `--cmd 'niri-session'`. The greeter runs on the seventh virtual terminal, clear of agetty's first six.
+The drop-in replaces the packaged default: it carries `user = "_greetd"`, keeps the safe virtual terminal at `vt = 7`, and launches the greeter as tuigreet with `--cmd 'niri-session'`. The greeter runs on the seventh virtual terminal, clear of agetty's first six.
 
-Enable the service, then check that it started:
+Enable and restart the unit, then check that it started:
 
-`sudo dinitctl enable greetd`
+`sudo systemctl enable greetd`
 
-`dinitctl status greetd`
+`sudo systemctl restart greetd`
 
-Never enable niri as a service: `niri-session` starts `niri.target` on each login, and a user service makes it refuse to start.
+`systemctl status greetd`
+
+A failed start is diagnosed with `journalctl -u greetd -b --no-pager`. The Debian unit is aliased to `display-manager.service`, so no separate display-manager selection is needed.
+
+Never enable niri as a system service: `niri-session` starts the systemd user service `niri.service` on each login. There is no dinit user service, `/var/log/dinit` directory or `dinitctl` command in this install.
 
 ## Dotfiles
 
@@ -162,6 +234,28 @@ The lock screen image comes from the grub theme; this step is for the image, not
 
 The copy uses `-T`, so a second run replaces the destination in place instead of creating `darta/darta`. The lock binds the image at `/boot/grub/themes/darta/grub-arch.png`.
 
+The bar's stylesheet asks for BitstromWera Nerd Font, and trixie has no Nerd Font package. Install the Nerd Fonts release into the user font directory:
+
+    mkdir -p ~/.local/share/fonts
+    curl -fLo /tmp/BitstreamVeraSansMono.zip https://github.com/ryanoasis/nerd-fonts/releases/latest/download/BitstreamVeraSansMono.zip
+    unzip -o /tmp/BitstreamVeraSansMono.zip -d ~/.local/share/fonts
+    fc-cache -f
+
+`fc-match "BitstromWera Nerd Font"` — expected to print a `BitstromWeraNerdFont-*` file, not DejaVu Sans or Adwaita Mono.
+
+Trixie's `neovim` is 0.10.4, but the locked LazyVim 15.14 checks for Neovim 0.11.2 or later. Install the upstream tarball into `/opt` and put it first in `PATH` through `/usr/local/bin`:
+
+    curl -fLo /tmp/nvim.tar.gz https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz
+    sudo rm -rf /opt/nvim
+    sudo tar -C /opt -xzf /tmp/nvim.tar.gz
+    sudo mv /opt/nvim-linux-x86_64 /opt/nvim
+    sudo ln -sf /opt/nvim/bin/nvim /usr/local/bin/nvim
+    hash -r
+
+The tarball is `nvim-linux-arm64.tar.gz` on arm64.
+
+`nvim --version | head -1` — expected `NVIM v0.12.6`. `type -a nvim` — expected `/usr/local/bin/nvim` before `/usr/bin/nvim`.
+
 Then run the editor once, so its plugins install from the lockfile rather than the doc:
 
 `nvim`
@@ -178,14 +272,14 @@ Enter the session at tuigreet and check what you see.
 - Each screen's bar describes that screen.
 - The bar's text is BitstromWera Nerd Font, not Adwaita Mono.
 - A volume key moves the audio module.
-- Right-clicking that module opens the volume control (`pavucontrol`).
+- Right-clicking that module opens the volume control (`pavucontrol` through `pipewire-pulse`).
 - `Mod+Return` opens a terminal.
 - `Mod+D` opens the launcher with Papirus icons.
 - `Mod+Z` shows the wallpaper image under the lock screen.
 - `Print` copies a screenshot.
 - `Mod+1` focuses displayed workspace 1.
 - `Mod+Shift+Return` opens the ssh picker.
-- An empty audio module means no PulseAudio-protocol server is running, so the audio row or its autospawn is the cause.
-- If the bar's text does not match the expected font (for example it falls back to Adwaita Mono), the stylesheet edit did not land.
+- An empty audio module means WirePlumber is not running; check `systemctl --user status wireplumber`.
+- If the bar's text does not match the expected font (for example it falls back to Adwaita Mono), the stylesheet edit did not land or `fc-cache` was not run.
 
-If the greeter sends you straight back to the login screen, the dinit user service is the first thing to check: `pgrep -u "$USER" dinit`, then `dinitctl --user list`.
+If the greeter sends you straight back to the login screen, the systemd user manager is the first thing to check: `journalctl --user -b --no-pager`, then `systemctl --user status niri.service`.

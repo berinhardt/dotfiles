@@ -30,7 +30,7 @@
 #workspaces, #cpu {
    border-radius: 20px 0 0 20px;
 }
-#window, #pulseaudio {
+#window, #wireplumber, #pulseaudio {
    border-radius: 0 20px 20px 0;
 }
 
@@ -56,6 +56,7 @@
 
 #custom-reboot,
 #battery,
+#wireplumber,
 #pulseaudio,
 #backlight,
 #custom-temperature,
@@ -69,6 +70,7 @@
 }
 
 #custpm-temperature.critical,
+#wireplumber.muted,
 #pulseaudio.muted {
   color: #FF0000;
   padding-top: 0;
@@ -80,6 +82,7 @@
 /*#tray:hover,*/
 #backlight:hover,
 #battery:hover,
+#wireplumber:hover,
 #pulseaudio:hover,
 #custom-temperature:hover,
 #memory:hover,
@@ -99,7 +102,7 @@
    padding: 2px 20px 2px 0;
 }
 
-#pulseaudio { margin-right: 10px; }
+#wireplumber, #pulseaudio { margin-right: 10px; }
 
 /* ==========================================================================
    Niri bar — left section (workspace pills + focused app icon/title)
