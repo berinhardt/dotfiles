@@ -115,7 +115,6 @@ if ! shopt -oq posix; then
    fi
    . /usr/share/git/completion/git-prompt.sh
 fi
-alias hyprcfg="cd ~/.config/hypr/"
 export BOLD=1
 export UNDERLINE=4
 export BLACK=0

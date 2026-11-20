@@ -199,7 +199,7 @@ prefer-no-csd
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// Waybar with a niri-specific config (Hyprland keeps using the default one).
+// Waybar with the niri-specific config.
 spawn-sh-at-startup "waybar -c ~/.config/waybar/niri/config.jsonc -s ~/.config/waybar/style.css"
 spawn-at-startup "lxpolkit"
 spawn-sh-at-startup "swaybg -i /boot/grub/themes/darta/grub-background.png -m fill"

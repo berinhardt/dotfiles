@@ -16,8 +16,6 @@ and `cd ~/dotfiles` so every later command runs from the checkout root.
 
 If `~/dotfiles` already exists and is non-empty, use it when it is this repository; otherwise choose another path and keep the later commands running from it.
 
-The previous session's legacy `config/hypr/` is never linked.
-
 ## Niri
 
 Niri is a prerequisite and is not in Debian trixie. Build the pinned v26.04 release from source; the resulting package installs `niri`, `niri-session`, the Wayland session entry and the systemd user units.
