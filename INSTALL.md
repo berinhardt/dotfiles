@@ -75,6 +75,7 @@ Group two — everything else the configs invoke:
 | playerctl | trixie | 2.4.1-3 |
 | brightnessctl | trixie | 0.5.1-3.1 |
 | swaylock | trixie | 1.8.2-1 |
+| swayidle | trixie | 1.8.0-1 |
 | slurp | trixie | 1.5.0-1 |
 | grim | trixie | 1.4.0+ds-2+b1 |
 | wl-clipboard | trixie | 2.2.1-2 |
@@ -105,7 +106,7 @@ Install the tools the later phases and the editor need:
 
 Then install the packages that get the machine to the bar:
 
-`sudo apt install greetd tuigreet alacritty fuzzel thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python3 papirus-icon-theme lxpolkit swaybg pipewire-audio firefox-esr`
+`sudo apt install greetd tuigreet alacritty fuzzel thunar pavucontrol playerctl brightnessctl swaylock swayidle slurp grim wl-clipboard python3 papirus-icon-theme lxpolkit swaybg pipewire-audio firefox-esr`
 
 Debian's audio system is PipeWire, not PulseAudio. `pipewire-audio` pulls in `wireplumber`, `pipewire-pulse` and `pipewire-alsa`; the configuration uses WirePlumber directly through `wpctl`, while `pavucontrol` and other PulseAudio-protocol clients reach PipeWire through `pipewire-pulse`. Do not install `pulseaudio`: it conflicts with `pipewire-audio`.
 
@@ -119,7 +120,7 @@ Do not install `waybar` from apt: trixie ships 0.12.0, which cannot hide inactiv
 
 The print-only check — `dpkg-query` followed by the apt-installed names, nothing else. Waybar is omitted because the next phase installs it:
 
-    dpkg-query -W -f='${Package} ${Version}\n' niri greetd tuigreet alacritty fuzzel thunar pavucontrol playerctl brightnessctl swaylock slurp grim wl-clipboard python3 papirus-icon-theme lxpolkit swaybg pipewire-audio wireplumber firefox-esr
+    dpkg-query -W -f='${Package} ${Version}\n' niri greetd tuigreet alacritty fuzzel thunar pavucontrol playerctl brightnessctl swaylock swayidle slurp grim wl-clipboard python3 papirus-icon-theme lxpolkit swaybg pipewire-audio wireplumber firefox-esr
 
 The command changes nothing and never installs; a missing name prints an error, and the exit status is not a pass/fail signal — the reader compares the printed names and versions to the table.
 
@@ -252,7 +253,7 @@ The lock screen image comes from the grub theme; this step is for the image, not
 
 `sudo cp -rT boot/grub/themes/darta /boot/grub/themes/darta`
 
-The copy uses `-T`, so a second run replaces the destination in place instead of creating `darta/darta`. The lock binds the image at `/boot/grub/themes/darta/grub-arch.png`.
+The copy uses `-T`, so a second run replaces the destination in place instead of creating `darta/darta`. The lock binds the image at `/boot/grub/themes/darta/grub-background.png`.
 
 The bar's stylesheet asks for BitstromWera Nerd Font, and trixie has no Nerd Font package. Install the Nerd Fonts release into the user font directory:
 

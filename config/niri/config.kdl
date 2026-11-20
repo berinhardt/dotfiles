@@ -203,6 +203,9 @@ prefer-no-csd
 spawn-sh-at-startup "waybar -c ~/.config/waybar/niri/config.jsonc -s ~/.config/waybar/style.css"
 spawn-at-startup "lxpolkit"
 spawn-sh-at-startup "swaybg -i /boot/grub/themes/darta/grub-background.png -m fill"
+// Lock after 5 min idle, cut monitors after 10 min, lock before sleep and
+// bring monitors back after resume.
+spawn-sh-at-startup "swayidle -w timeout 300 'swaylock -f -i /boot/grub/themes/darta/grub-background.png' timeout 600 'niri msg action power-off-monitors' before-sleep 'swaylock -f -i /boot/grub/themes/darta/grub-background.png' after-resume 'niri msg action power-on-monitors'"
 spawn-at-startup "alacritty"
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
@@ -291,7 +294,7 @@ binds {
     Mod+Shift+Return hotkey-overlay-title="Open a SSH Connection" { spawn "~/.config/fuzzel/fuzzel-ssh.sh" ; }
     Mod+E hotkey-overlay-title="Open File Manager" { spawn "thunar"; }
     Mod+D hotkey-overlay-title="Run an Application" { spawn "fuzzel"; }
-    Mod+Z hotkey-overlay-title="Lock the Screen" { spawn-sh "swaylock -i /boot/grub/themes/darta/grub-arch.png"; }
+    Mod+Z hotkey-overlay-title="Lock the Screen" { spawn-sh "swaylock -f -i /boot/grub/themes/darta/grub-background.png"; }
 
     // Screenshots, media and brightness
     // Print captures, XF86 keys handle volume, playback and screen brightness.
