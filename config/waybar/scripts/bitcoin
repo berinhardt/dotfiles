@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Emit the BTC/USD spot price for the Waybar custom/bitcoin module.
+set -euo pipefail
+
+if ! price=$(curl -fsS --max-time 5 https://mempool.space/api/v1/prices 2>/dev/null \
+      | python3 -c 'import json,sys; print(format(json.load(sys.stdin)["USD"], ","))' 2>/dev/null); then
+  printf '{"text":"n/a","tooltip":"BTC/USD unavailable"}\n'
+  exit 0
+fi
+
+printf '{"text":"%s","tooltip":"BTC/USD — mempool.space"}\n' "$price"

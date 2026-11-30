@@ -6,6 +6,12 @@ if [ -d "$HOME/emsdk" ] && [ -z "${EMSDK:-}" ]; then
    export PATH="$EMSDK/upstream/emscripten:$PATH"
 fi
 export PATH="$HOME/.local/bin/:$PATH"
+
+# Prefer Neovim as the editor for interactive and non-interactive shells alike.
+export EDITOR=nvim
+export VISUAL=nvim
+export SUDO_EDITOR=nvim
+
 # If not running interactively, don't do anything
 case $- in
 *i*) ;;

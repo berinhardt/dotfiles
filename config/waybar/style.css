@@ -27,7 +27,7 @@
   margin-top: 6px; /* 外部间距增加 */
   border-width: 0px;
 }
-#workspaces, #cpu {
+#workspaces, #custom-bitcoin {
    border-radius: 20px 0 0 20px;
 }
 #window, #wireplumber, #pulseaudio {
@@ -61,6 +61,7 @@
 #backlight,
 #custom-temperature,
 #memory,
+#custom-bitcoin,
 #cpu{
   background-color: rgba(40,40,40,0.9);
   margin-top: 6px; /* 与屏幕顶部留出距离 */
@@ -86,6 +87,7 @@
 #pulseaudio:hover,
 #custom-temperature:hover,
 #memory:hover,
+#custom-bitcoin:hover,
 #cpu:hover,
 #clock:hover,
 #custom-lock:hover,

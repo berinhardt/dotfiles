@@ -275,6 +275,17 @@ The tarball is `nvim-linux-arm64.tar.gz` on arm64.
 
 `nvim --version | head -1` — expected `NVIM v0.12.6`. `type -a nvim` — expected `/usr/local/bin/nvim` before `/usr/bin/nvim`.
 
+Register Neovim as the system's `vi` and `vim` through Debian's alternatives, so tools that call `vi` or `vim` reach the same editor. Neovim is not a dpkg package, so it is registered by hand:
+
+    sudo update-alternatives --install /usr/bin/vi  vi  /opt/nvim/bin/nvim 60
+    sudo update-alternatives --install /usr/bin/vim vim /opt/nvim/bin/nvim 60
+    sudo update-alternatives --set vi  /opt/nvim/bin/nvim
+    sudo update-alternatives --set vim /opt/nvim/bin/nvim
+
+The commands create the `vi` and `vim` link groups if trixie's `vim` package is not installed, and force Neovim to the front if it is. Neovim ignores the name it is called by, so `vi` and `vim` behave exactly like `nvim`; the `view`, `vimdiff` and `ex` groups are deliberately left alone.
+
+The arrival check: `readlink -f "$(command -v vi)"` — expected `/opt/nvim/bin/nvim`.
+
 Then run the editor once, so its plugins install from the lockfile rather than the doc:
 
 `nvim`

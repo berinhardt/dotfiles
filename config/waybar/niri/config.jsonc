@@ -10,6 +10,7 @@
   ],
   "modules-center": ["clock"],
   "modules-right": [
+    "custom/bitcoin",
     "cpu",
     "memory",
     "network",
@@ -70,13 +71,21 @@
     "tooltip-format": "{used:0.1f}G/{total:0.1f}G ",
     "tooltip": true,
   },
+  "custom/bitcoin": {
+    "exec": "~/.config/waybar/scripts/bitcoin",
+    "return-type": "json",
+    "interval": 60,
+    "format": "<span color='#f7931a'>  </span>{} ",
+    "tooltip": true,
+    "on-click": "google-chrome https://exchange.gemini.com/"
+  },
   "cpu": {
     "format": "<span color='#fabd2f'>  </span>{usage}% ",
     "tooltip": true
   },
   "clock": {
     "interval": 1,
-    "format": "<span color='#d3869b'>  </span>{:%H:%M} ",
+    "format": "<span color='#d3869b'>  </span>{:%a %d %b %H:%M} ",
     "tooltip": true,
     "tooltip-format": "{:L%Y-%m-%d, %A}"
   },
