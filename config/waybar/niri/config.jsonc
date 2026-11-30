@@ -41,7 +41,8 @@
     "format-linked": "<span color='#fabd2f'> 󱘖 </span>{ifname} (No IP) ",
     "format-disconnected": "<span color='#fb4934'>  </span>Disconnected ",
     "format-alt": "<span color='#83c07c'> 󰤨 </span>{essid} ",
-    "interval": 1
+    "interval": 1,
+    "on-click": "alacritty -e nmtui"
   },
   "battery": {
     "states": {
@@ -70,6 +71,7 @@
     "format": "<span color='#d3869b'>  </span>{percentage}% ",
     "tooltip-format": "{used:0.1f}G/{total:0.1f}G ",
     "tooltip": true,
+    "on-click": "alacritty -e top -o %MEM"
   },
   "custom/bitcoin": {
     "exec": "~/.config/waybar/scripts/bitcoin",
@@ -81,7 +83,8 @@
   },
   "cpu": {
     "format": "<span color='#fabd2f'>  </span>{usage}% ",
-    "tooltip": true
+    "tooltip": true,
+    "on-click": "alacritty -e top -o %CPU"
   },
   "clock": {
     "interval": 1,
