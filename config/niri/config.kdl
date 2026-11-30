@@ -49,6 +49,14 @@ input {
     focus-follows-mouse max-scroll-amount="0%"
 }
 
+// Put your mouse at the very top-left corner of a monitor to toggle the
+// overview by default; disable it so the corner does nothing.
+gestures {
+    hot-corners {
+        off
+    }
+}
+
 // From Hyprland: env = XCURSOR_SIZE,24
 cursor {
     xcursor-size 24
@@ -80,7 +88,7 @@ layout {
     // preset-window-heights { }
 
     // You can change the default width of the new windows.
-    default-column-width { proportion 1.0; }
+    default-column-width { proportion 0.5; }
     // If you leave the brackets empty, the windows themselves will decide their initial width.
     // default-column-width {}
 
@@ -340,11 +348,10 @@ binds {
     Mod+Shift+H { move-column-left; }
     Mod+Shift+L { move-column-right; }
 
-    // Ends of the horizontal axis; Mod+Shift moves the column there.
-    Mod+Alt+H { focus-column-first; }
-    Mod+Alt+L { focus-column-last; }
-    Mod+Shift+Alt+H { move-column-to-first; }
-    Mod+Shift+Alt+L { move-column-to-last; }
+    // Mod+Alt+H / Mod+Alt+L consume the window from that side into this
+    // column, or expel the focused window out of it, directionally.
+    Mod+Alt+H { consume-or-expel-window-left; }
+    Mod+Alt+L { consume-or-expel-window-right; }
 
     // Stacked windows
     // Vertical axis inside a column: Mod+U / Mod+I focus; Mod+Shift reorders.

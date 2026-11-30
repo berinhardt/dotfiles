@@ -114,11 +114,9 @@ class KeptBindingsTest(unittest.TestCase):
         self.assert_bound("Mod+Shift+H", "move-column-left")
         self.assert_bound("Mod+Shift+L", "move-column-right")
 
-    def test_first_and_last_column(self):
-        self.assert_bound("Mod+Alt+H", "focus-column-first")
-        self.assert_bound("Mod+Alt+L", "focus-column-last")
-        self.assert_bound("Mod+Shift+Alt+H", "move-column-to-first")
-        self.assert_bound("Mod+Shift+Alt+L", "move-column-to-last")
+    def test_directional_consume_and_expel(self):
+        self.assert_bound("Mod+Alt+H", "consume-or-expel-window-left")
+        self.assert_bound("Mod+Alt+L", "consume-or-expel-window-right")
 
     def test_stacked_windows_axis(self):
         self.assert_bound("Mod+U", "focus-window-down")
