@@ -5,6 +5,23 @@ environment {
     TERMINAL "alacritty"
 }
 
+output "DP-4" {
+	mode "1920x1080@60.000"
+	scale 1
+	position x=0 y=0
+}
+output "DP-3" {
+	mode "1920x1080@60.000"
+	scale 1
+	position x=1920 y=0
+	focus-at-startup
+}
+output "DP-2" {
+	mode "1920x1080@60.000"
+	scale 1
+	position x=3840 y=0
+}
+
 input {
     keyboard {
         xkb {
@@ -289,7 +306,8 @@ window-rule {
 binds {
     // Spawns
     // Applications, terminal, file manager and launcher.
-    Mod+Space hotkey-overlay-title="Firefox" { spawn "firefox"; }
+    //Mod+Space hotkey-overlay-title="Firefox" { spawn "firefox"; }
+    Mod+Space hotkey-overlay-title="Google Chrome" { spawn "google-chrome"; }
     Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "alacritty"; }
     Mod+Shift+Return hotkey-overlay-title="Open a SSH Connection" { spawn "~/.config/fuzzel/fuzzel-ssh.sh" ; }
     Mod+E hotkey-overlay-title="Open File Manager" { spawn "thunar"; }
