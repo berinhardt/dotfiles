@@ -21,7 +21,7 @@ A single application surface. A column can hold several windows, either split ve
 _Avoid_: App, client
 
 **Stacked windows**:
-The windows of one column, taken together as the axis that `Mod+U` / `Mod+I` moves through.
+The windows of one column, taken together as the axis that `Mod+J` / `Mod+K` moves through.
 _Avoid_: Group, tab group
 
 **Occupied workspace**:

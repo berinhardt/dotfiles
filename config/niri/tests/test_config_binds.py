@@ -119,10 +119,10 @@ class KeptBindingsTest(unittest.TestCase):
         self.assert_bound("Mod+Alt+L", "consume-or-expel-window-right")
 
     def test_stacked_windows_axis(self):
-        self.assert_bound("Mod+U", "focus-window-down")
-        self.assert_bound("Mod+I", "focus-window-up")
-        self.assert_bound("Mod+Shift+U", "move-window-down")
-        self.assert_bound("Mod+Shift+I", "move-window-up")
+        self.assert_bound("Mod+J", "focus-window-down")
+        self.assert_bound("Mod+K", "focus-window-up")
+        self.assert_bound("Mod+Shift+J", "move-window-down")
+        self.assert_bound("Mod+Shift+K", "move-window-up")
 
     def test_consume_and_expel(self):
         # latam: [ and ] are the Shift level of the brace keys.
@@ -132,10 +132,10 @@ class KeptBindingsTest(unittest.TestCase):
         self.assert_bound("Mod+braceright", "expel-window-from-column")
 
     def test_workspaces_axis(self):
-        self.assert_bound("Mod+J", "focus-workspace-down")
-        self.assert_bound("Mod+K", "focus-workspace-up")
-        self.assert_bound("Mod+Shift+J", "move-column-to-workspace-down")
-        self.assert_bound("Mod+Shift+K", "move-column-to-workspace-up")
+        self.assert_bound("Mod+Ctrl+J", "focus-workspace-down")
+        self.assert_bound("Mod+Ctrl+K", "focus-workspace-up")
+        self.assert_bound("Mod+Ctrl+Shift+J", "move-window-to-workspace-down")
+        self.assert_bound("Mod+Ctrl+Shift+K", "move-window-to-workspace-up")
 
     def test_monitors_axis(self):
         self.assert_bound("Mod+Ctrl+H", "focus-monitor-left")
@@ -232,13 +232,6 @@ class RemovedBindingsTest(unittest.TestCase):
             lambda chord, bind: chord in removed_chords
             or bind.action in removed_actions,
             "whole-workspace moves",
-        )
-
-    def test_no_vertical_monitor_switching(self):
-        removed_chords = {chord_of("Mod+Ctrl+J"), chord_of("Mod+Ctrl+K")}
-        self.assert_no_matching_binding(
-            lambda chord, bind: chord in removed_chords,
-            "vertical monitor switching",
         )
 
     def test_no_duplicate_overview_or_tabbed_toggle(self):

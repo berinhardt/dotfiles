@@ -5,6 +5,11 @@ if [ -d "$HOME/emsdk" ] && [ -z "${EMSDK:-}" ]; then
    export EMSDK="$HOME/emsdk"
    export PATH="$EMSDK/upstream/emscripten:$PATH"
 fi
+export ANDROID_HOME=$HOME/android-sdk
+export ANDROID_SDK_ROOT=$ANDROID_HOME
+export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358/
+export ANDROID_NDK_ROOT=$ANDROID_NDK_HOME
+export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
 export PATH="$HOME/.local/bin/:$PATH"
 
 # Prefer Neovim as the editor for interactive and non-interactive shells alike.
