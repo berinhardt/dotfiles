@@ -111,8 +111,21 @@ class KeptBindingsTest(unittest.TestCase):
     def test_columns_axis(self):
         self.assert_bound("Mod+H", "focus-column-left")
         self.assert_bound("Mod+L", "focus-column-right")
-        self.assert_bound("Mod+Shift+H", "move-column-left")
-        self.assert_bound("Mod+Shift+L", "move-column-right")
+
+    def test_shift_columns_move_through_the_helper(self):
+        for key, direction in (("H", "left"), ("L", "right")):
+            text = f"Mod+Shift+{key}"
+            self.assertEqual(
+                BINDS.get(chord_of(text)).action, "spawn-sh", f"{text} action"
+            )
+            self.assertEqual(
+                spawn_shell_command(text),
+                f"{COLUMN_HELPER} {direction}",
+                f"{text} command",
+            )
+            self.assertIn(
+                "repeat=false", BINDS[chord_of(text)].line, f"{text} repeats"
+            )
 
     def test_directional_consume_and_expel(self):
         self.assert_bound("Mod+Alt+H", "consume-or-expel-window-left")
@@ -243,6 +256,7 @@ class RemovedBindingsTest(unittest.TestCase):
 
 
 HELPER_PATH = "~/.config/niri/ws-ordinal"
+COLUMN_HELPER = "~/.config/niri/column-move"
 
 
 class DigitsTest(unittest.TestCase):

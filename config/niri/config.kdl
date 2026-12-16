@@ -343,11 +343,14 @@ binds {
     XF86MonBrightnessDown allow-when-locked=true { spawn-sh "brightnessctl -e4 -n2 set 5%-"; }
 
     // Columns
-    // Horizontal axis: Mod+H / Mod+L focus; Mod+Shift moves the column.
+    // Horizontal axis: Mod+H / Mod+L focus; Mod+Shift moves the focused column.
+    // When the focused window shares its column (a stacked column), moving the
+    // column would drag the whole stack, so the helper expels just that window
+    // towards the requested side instead.
     Mod+H { focus-column-left; }
     Mod+L { focus-column-right; }
-    Mod+Shift+H { move-column-left; }
-    Mod+Shift+L { move-column-right; }
+    Mod+Shift+H repeat=false { spawn-sh "~/.config/niri/column-move left"; }
+    Mod+Shift+L repeat=false { spawn-sh "~/.config/niri/column-move right"; }
 
     // Mod+Alt+H / Mod+Alt+L consume the window from that side into this
     // column, or expel the focused window out of it, directionally.
