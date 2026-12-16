@@ -24,6 +24,11 @@ _Avoid_: App, client
 The windows of one column, taken together as the axis that `Mod+J` / `Mod+K` moves through.
 _Avoid_: Group, tab group
 
+**Stacked column**:
+A column holding more than one window. `Mod+Shift+H` / `Mod+Shift+L` moves a
+whole column, but expels just the focused window out of a stacked one.
+_Avoid_: Group, tab group
+
 **Occupied workspace**:
 A workspace holding at least one window.
 
