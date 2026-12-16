@@ -226,6 +226,7 @@ prefer-no-csd
 
 // Waybar with the niri-specific config.
 spawn-sh-at-startup "waybar -c ~/.config/waybar/niri/config.jsonc -s ~/.config/waybar/style.css"
+spawn-at-startup "mako"
 spawn-at-startup "lxpolkit"
 spawn-sh-at-startup "swaybg -i /boot/grub/themes/darta/grub-background.png -m fill"
 // Lock after 5 min idle, cut monitors after 10 min, lock before sleep and
